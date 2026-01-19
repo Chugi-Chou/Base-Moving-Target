@@ -6,8 +6,8 @@
 #include "Motor.h"
 #include "can.h"
 
-PID s_pid_task(0.1f, 0.05f, 0.0f, 0.0f, 10000.0f, 8000.0f, 0.7f);
-PID p_pid_task(2.5f, 0.05f, 0.0f, 0.0f, 10000.0f, 0.0f, 0.0f); // 加上 Kd
+PID s_pid_task(1.5f, 0.05f, 0.0f, 0.0f, 10000.0f, 8000.0f, 0.7f);
+PID p_pid_task(5.0f, 0.05f, 0.0f, 0.0f, 10000.0f, 0.0f, 0.0f); // 加上 Kd
 
 PID s_pid_always(1.5f, 0.005f, 0.0f, 0.0f, 15000.0f, 10000.0f, 0.5f);
 PID p_pid_always(1.0f, 0.0f, 0.0f, 0.0f, 10000.0f, 0.0f, 0.0f);
@@ -17,7 +17,7 @@ MotorM2006 motor_always(p_pid_always, s_pid_always);
 
 uint8_t d[8] = {0, 0, 0, 0, 0, 0, 0, 0}; //tx_data
 
-float target_speed_debug = 800.0f;
+float target_speed_debug = 1600.0f;
 
 struct CAN_Debug_t {
     uint32_t id;
@@ -65,6 +65,7 @@ extern "C" {
         static uint16_t btn_filter = 0; //防抖滤波
         static bool is_waiting_for_finish = false; //状态锁
         bool raw_pin = (HAL_GPIO_ReadPin(KEY_GPIO_Port, KEY_Pin) == GPIO_PIN_RESET);
+        static bool current_status = false;
 
         static uint32_t heartbeat = 0;
 
@@ -78,8 +79,16 @@ extern "C" {
             if (raw_pin) {
                 btn_filter++;
                 if (btn_filter >= 20) {
-                    motor_task.SetTarget(POSITION_MODE, motor_task.GetCurrentAngle() + 82.0f);
-                    motor_task.SetTarget(POSITION_MODE, motor_task.GetCurrentAngle() - 82.0f);
+                    if (!current_status) {
+                        motor_task.SetDirection(CLOCKWISE);
+                        motor_task.SetTarget(POSITION_MODE, motor_task.GetCurrentAngle() + 82.0f);
+                        current_status = true;
+                    }
+                    else {
+                        motor_task.SetDirection(COUNTERCLOCKWISE);
+                        motor_task.SetTarget(POSITION_MODE, motor_task.GetCurrentAngle() - 82.0f);
+                        current_status = false;
+                    }
                     is_waiting_for_finish = true;
                     btn_filter = 0;
                     HAL_GPIO_WritePin(GPIOH, GPIO_PIN_12, GPIO_PIN_SET);
