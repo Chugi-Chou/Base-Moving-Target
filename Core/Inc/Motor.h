@@ -10,10 +10,11 @@
 
 enum ControlMode_e { CURRENT_MODE, SPEED_MODE, POSITION_MODE };
 enum MotorDirection_e {CLOCKWISE, COUNTERCLOCKWISE};
+enum MotorType {M2006, M3508};
 
-class MotorM2006 {
+class Motor{
 public:
-    MotorM2006(const PID& pos_pid, const PID& speed_pid);
+    Motor(const PID& pos_pid, const PID& speed_pid, MotorType motor_selection, ControlMode_e mode_selection);
     void SetTarget(ControlMode_e mode, float val);
     void UpdateFeedback(uint8_t data[8]);
     int16_t ExecuteControl();
@@ -32,6 +33,8 @@ private:
     int16_t last_raw_angle;
     int32_t rounds;
     bool initialized;
+    MotorType motor_type;
+    float reduction_ratio;
 };
 
 #endif

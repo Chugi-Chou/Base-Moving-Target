@@ -19,7 +19,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # Set the project name
-set(CMAKE_PROJECT_NAME d_and_m)
+set(CMAKE_PROJECT_NAME base_moving_target)
 
 # Enable compile command to ease indexing with e.g. clangd
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
@@ -38,7 +38,9 @@ add_executable(${CMAKE_PROJECT_NAME}
         Core/Src/Motor.cpp
         Core/Inc/Motor.h
         Core/Src/AppMain.cpp
-        Core/Inc/AppMain.h)
+        Core/Inc/AppMain.h
+        Core/Src/WFly_ET_08_remote_control.cpp
+        Core/Src/WFly_ET_08_remote_control.h)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
